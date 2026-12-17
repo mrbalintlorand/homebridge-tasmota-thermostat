@@ -1,30 +1,125 @@
 {
   "pluginAlias": "TasmotaThermostat",
-  "pluginType": "accessory",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Tasmota devices over MQTT: as temperature and humidity sensors, as a thermostat (Tasmota's thermostat driver), or both. Moving from 1.x: keep each device's name to keep it in the Home app, and change the config before the first restart on 2.x.",
   "schema": {
     "type": "object",
     "properties": {
       "name": {
-        "title": "Name",
+        "title": "Platform name",
         "type": "string",
-        "required": true
+        "default": "TasmotaThermostat"
       },
       "mqtt": {
-        "title": "MQTT Config",
+        "title": "MQTT broker",
         "type": "object",
         "properties": {
           "url": {
             "title": "URL",
             "type": "string",
+            "default": "mqtt://127.0.0.1:1883",
+            "placeholder": "mqtt://127.0.0.1:1883",
             "required": true
           },
-          "thermostat_topic_name": {
-            "title": "Thermostat Topic Name",
+          "username": {
+            "title": "Username",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
             "type": "string",
-            "required": true
+            "x-schema-form": { "type": "password" }
+          }
+        }
+      },
+      "devices": {
+        "title": "Devices",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "Changing it later makes a new accessory in the Home app; rename in the Home app instead.",
+              "type": "string",
+              "required": true
+            },
+            "topic": {
+              "title": "Tasmota Topic",
+              "description": "The device's Topic (Configuration > MQTT), e.g. tasmota_bedroom.",
+              "type": "string",
+              "required": true
+            },
+            "mode": {
+              "title": "Show as",
+              "type": "string",
+              "default": "sensor",
+              "oneOf": [
+                { "title": "Temperature and humidity sensors", "enum": ["sensor"] },
+                { "title": "Thermostat", "enum": ["thermostat"] },
+                { "title": "Thermostat and sensors", "enum": ["both"] }
+              ],
+              "required": true
+            },
+            "humidity": {
+              "title": "Show humidity",
+              "type": "boolean",
+              "default": true
+            },
+            "sensor": {
+              "title": "Sensor name in telemetry",
+              "description": "e.g. BME280. Empty: the first sensor that reports a temperature.",
+              "type": "string"
+            },
+            "relay": {
+              "title": "Thermostat relay",
+              "description": "The relay the thermostat drives (for Heating / Idle).",
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 8
+            },
+            "minTemp": {
+              "title": "Lowest target (°C)",
+              "type": "number",
+              "default": 10
+            },
+            "maxTemp": {
+              "title": "Highest target (°C)",
+              "type": "number",
+              "default": 30
+            },
+            "step": {
+              "title": "Target step (°C)",
+              "type": "number",
+              "default": 0.5,
+              "minimum": 0.1
+            }
           }
         }
       }
     }
-  }
+  },
+  "layout": [
+    "name",
+    { "type": "fieldset", "title": "MQTT broker", "items": ["mqtt.url", "mqtt.username", "mqtt.password"] },
+    {
+      "key": "devices",
+      "type": "array",
+      "buttonText": "Add device",
+      "items": [
+        "devices[].name",
+        "devices[].topic",
+        "devices[].mode",
+        "devices[].humidity",
+        {
+          "type": "fieldset",
+          "title": "Advanced",
+          "expandable": true,
+          "items": ["devices[].sensor", "devices[].relay", "devices[].minTemp", "devices[].maxTemp", "devices[].step"]
+        }
+      ]
+    }
+  ]
 }
