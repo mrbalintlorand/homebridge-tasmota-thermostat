@@ -171,3 +171,11 @@ test('both mode: thermostat and sensors agree; emergency sets StatusFault', asyn
   assert.equal(await get(ts, C.StatusFault), C.StatusFault.GENERAL_FAULT);
   assert.equal(await get(t, T), T.OFF);
 });
+
+test('primary service: the thermostat when present, else the temperature sensor', () => {
+  const both = make('both').accessory;
+  assert.equal(both.getService(Service.Thermostat).isPrimaryService, true);
+  assert.equal(both.getService(Service.TemperatureSensor).isPrimaryService, false);
+  const sensor = make('sensor', {}, both).accessory; // mode change on the cached accessory
+  assert.equal(sensor.getService(Service.TemperatureSensor).isPrimaryService, true);
+});
