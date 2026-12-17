@@ -29,7 +29,9 @@
           "password": {
             "title": "Password",
             "type": "string",
-            "x-schema-form": { "type": "password" }
+            "x-schema-form": {
+              "type": "password"
+            }
           }
         }
       },
@@ -56,9 +58,24 @@
               "type": "string",
               "default": "sensor",
               "oneOf": [
-                { "title": "Temperature and humidity sensors", "enum": ["sensor"] },
-                { "title": "Thermostat", "enum": ["thermostat"] },
-                { "title": "Thermostat and sensors", "enum": ["both"] }
+                {
+                  "title": "Temperature and humidity sensors",
+                  "enum": [
+                    "sensor"
+                  ]
+                },
+                {
+                  "title": "Thermostat",
+                  "enum": [
+                    "thermostat"
+                  ]
+                },
+                {
+                  "title": "Thermostat and sensors",
+                  "enum": [
+                    "both"
+                  ]
+                }
               ],
               "required": true
             },
@@ -77,8 +94,7 @@
               "description": "The relay the thermostat drives (for Heating / Idle).",
               "type": "integer",
               "default": 1,
-              "minimum": 1,
-              "maximum": 8
+              "minimum": 1
             },
             "minTemp": {
               "title": "Lowest target (°C)",
@@ -103,7 +119,15 @@
   },
   "layout": [
     "name",
-    { "type": "fieldset", "title": "MQTT broker", "items": ["mqtt.url", "mqtt.username", "mqtt.password"] },
+    {
+      "type": "fieldset",
+      "title": "MQTT broker",
+      "items": [
+        "mqtt.url",
+        "mqtt.username",
+        "mqtt.password"
+      ]
+    },
     {
       "key": "devices",
       "type": "array",
@@ -113,12 +137,11 @@
         "devices[].topic",
         "devices[].mode",
         "devices[].humidity",
-        {
-          "type": "fieldset",
-          "title": "Advanced",
-          "expandable": true,
-          "items": ["devices[].sensor", "devices[].relay", "devices[].minTemp", "devices[].maxTemp", "devices[].step"]
-        }
+        "devices[].sensor",
+        "devices[].relay",
+        "devices[].minTemp",
+        "devices[].maxTemp",
+        "devices[].step"
       ]
     }
   ]
