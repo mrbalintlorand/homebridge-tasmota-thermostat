@@ -114,6 +114,15 @@ test('without a confirmation the guard ends after GUARD_MS', async () => {
   assert.equal(await get(t, T), T.HEAT);
 });
 
+test('an emergency shutdown right after Heat is not mistaken for stale telemetry', async () => {
+  const { dev, accessory } = make('thermostat');
+  const t = accessory.getService(Service.Thermostat);
+  dev.handle('tele', 'SENSOR', SENSOR_OFF);
+  await set(t, T, T.HEAT);
+  dev.handle('tele', 'SENSOR', '{"Thermostat1":{"ThermostatModeSet":0,"EmergencyState":1}}');
+  assert.equal(await get(t, T), T.OFF);
+});
+
 test('a refused target: the command result wins', async () => {
   const { dev, accessory, sent } = make('thermostat');
   const t = accessory.getService(Service.Thermostat);

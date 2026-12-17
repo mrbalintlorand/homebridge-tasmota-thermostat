@@ -25,6 +25,8 @@ One MQTT connection for all devices, with username and password. Local only.
   5 seconds; Tasmota's command result always counts (it may refuse a target below its frost
   protection temperature, and Home then shows the real value).
 - Humidity shows in whole percent (HomeKit's step).
+- Thermostat mode assumes the thermostat works in Celsius (`TempFormatSet 0`, Tasmota's default).
+  Sensor readings in Fahrenheit (`SetOption8 1`) are converted.
 - Works with Tasmota 11 (`Thermostat0` in telemetry) and current Tasmota (`Thermostat1`). The
   thermostat driver is not in the precompiled builds; *sensor* mode needs only a sensor.
 

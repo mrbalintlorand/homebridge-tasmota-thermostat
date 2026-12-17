@@ -75,6 +75,18 @@ test('cached accessories are reused; ones no longer configured are removed', () 
   assert.deepEqual(api.removed, [gone]);
 });
 
+test('an invalid entry keeps its cached accessory (a typo must not remove it from Home)', () => {
+  const cached = new hap.Accessory('Bedroom Thermostat', hap.uuid.generate('TasmotaThermostat:Bedroom Thermostat'));
+  const { api } = setup({ devices: [{ name: 'Bedroom Thermostat', topic: 'tasmota/bedroom' }] }, [cached]);
+  assert.deepEqual(api.removed, []);
+});
+
+test('the ID uses the name as written, like 1.x; the display name is trimmed', () => {
+  const { api } = setup({ devices: [{ name: 'Living Room ', topic: 'lr' }] });
+  assert.equal(api.registered[0].UUID, hap.uuid.generate('TasmotaThermostat:Living Room '));
+  assert.equal(api.registered[0].displayName, 'Living Room');
+});
+
 test('invalid devices are skipped', () => {
   const { api } = setup({ devices: [{ name: 'A' }, { topic: 'x' }, { name: 'B', topic: 'tele/b' }, { name: 'C', topic: 'c' }, { name: 'D', topic: 'c' }] });
   assert.deepEqual(api.registered.map((a) => a.displayName), ['C']);
