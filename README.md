@@ -4,9 +4,10 @@ Homebridge 2 plugin for Tasmota devices over MQTT. Each device shows in Apple Ho
 
 - **sensor**: a Temperature Sensor and a Humidity Sensor (default),
 - **thermostat**: a Thermostat driven by Tasmota's
-  [thermostat driver](https://tasmota.github.io/docs/Thermostat) (Off / Heat, target temperature),
-- **both**: the thermostat plus the two sensors, so automations on the sensors keep working when
-  the thermostat is turned on or off.
+  [thermostat driver](https://tasmota.github.io/docs/Thermostat) (Off / Heat, target temperature,
+  current temperature and humidity).
+
+Switching a device between the two replaces its tiles; automations on the old ones stop working.
 
 One MQTT connection for all devices, with username and password. Local only.
 
@@ -16,8 +17,8 @@ One MQTT connection for all devices, with username and password. Local only.
   results (`stat/<topic>/RESULT`) and the last will (`tele/<topic>/LWT`). At connect the plugin
   asks once for the full state (`STATUS 10`, `STATUS 11`). Reads from the Home app send nothing.
 - **Off / Heat**: `ThermostatModeSet1 0` / `1`. Tasmota's manual mode (2, input switch bypass) shows
-  as Heat. When Tasmota switches itself off (sensor lost), Home shows Off; in *both* mode the
-  temperature sensor also shows a fault where the firmware reports `EmergencyState`.
+  as Heat. When Tasmota switches itself off (sensor lost), Home shows Off; in *sensor* mode
+  the temperature sensor shows a fault where the firmware reports `EmergencyState`.
 - **Heating / Idle** follows the thermostat relay (`POWER`, relay 1 unless set).
 - **No Response** while the device's LWT says Offline, and until its first reading.
 - After a change from the Home app, telemetry that still carries the old value is ignored for
@@ -41,7 +42,7 @@ One MQTT connection for all devices, with username and password. Local only.
 ```
 
 Per device: `name` and `topic` (the Tasmota Topic, not the full topic), `mode`
-(`sensor` | `thermostat` | `both`, default `sensor`). Optional: `humidity` (default true), `sensor`
+(`sensor` | `thermostat`, default `sensor`). Optional: `humidity` (default true), `sensor`
 (telemetry name such as `BME280`; default: the first sensor with a temperature), `relay` (default 1),
 `minTemp` / `maxTemp` / `step` for the target (default 10 / 30 / 0.5 °C).
 

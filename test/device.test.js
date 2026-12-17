@@ -30,13 +30,13 @@ const types = (a) => a.services.map((s) => s.constructor.name).filter((n) => n !
 test('services per mode', () => {
   assert.deepEqual(types(make('sensor').accessory), ['HumiditySensor', 'TemperatureSensor']);
   assert.deepEqual(types(make('thermostat').accessory), ['Thermostat']);
-  assert.deepEqual(types(make('both').accessory), ['HumiditySensor', 'TemperatureSensor', 'Thermostat']);
+  assert.deepEqual(types(make('both').accessory), ['Thermostat']); // removed mode -> thermostat
   assert.deepEqual(types(make('sensor', { humidity: false }).accessory), ['TemperatureSensor']);
   assert.deepEqual(types(make(undefined).accessory), ['HumiditySensor', 'TemperatureSensor']);
 });
 
 test('switching mode on a cached accessory removes old services, incl. the 1.x Switch', () => {
-  const { accessory } = make('both');
+  const { accessory } = make('sensor');
   accessory.addService(Service.Switch, 'relay');
   make('thermostat', {}, accessory);
   assert.deepEqual(types(accessory), ['Thermostat']);
@@ -159,23 +159,19 @@ test('writes while offline fail and send nothing', async () => {
   assert.deepEqual(sent, []);
 });
 
-test('both mode: thermostat and sensors agree; emergency sets StatusFault', async () => {
-  const { dev, accessory } = make('both');
-  const t = accessory.getService(Service.Thermostat);
+test('emergency (sensor lost) sets StatusFault on the temperature sensor', async () => {
+  const { dev, accessory } = make('sensor');
   const ts = accessory.getService(Service.TemperatureSensor);
-  assert.equal(ts.getCharacteristic(C.Name).value, 'Bedroom Temperature');
   dev.handle('tele', 'SENSOR', SENSOR_ON);
-  near(await get(t, C.CurrentTemperature), 19.2);
-  near(await get(ts, C.CurrentTemperature), 19.2);
+  assert.equal(await get(ts, C.StatusFault), C.StatusFault.NO_FAULT);
   dev.handle('tele', 'SENSOR', '{"Thermostat1":{"ThermostatModeSet":0,"EmergencyState":1}}');
   assert.equal(await get(ts, C.StatusFault), C.StatusFault.GENERAL_FAULT);
-  assert.equal(await get(t, T), T.OFF);
 });
 
-test('primary service: the thermostat when present, else the temperature sensor', () => {
-  const both = make('both').accessory;
-  assert.equal(both.getService(Service.Thermostat).isPrimaryService, true);
-  assert.equal(both.getService(Service.TemperatureSensor).isPrimaryService, false);
-  const sensor = make('sensor', {}, both).accessory; // mode change on the cached accessory
-  assert.equal(sensor.getService(Service.TemperatureSensor).isPrimaryService, true);
+test('primary service: the thermostat, or the temperature sensor', () => {
+  const a = make('thermostat').accessory;
+  assert.equal(a.getService(Service.Thermostat).isPrimaryService, true);
+  make('sensor', {}, a); // mode change on the cached accessory
+  assert.equal(a.getService(Service.TemperatureSensor).isPrimaryService, true);
+  assert.equal(a.getService(Service.HumiditySensor).isPrimaryService, false);
 });

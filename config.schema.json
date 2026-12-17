@@ -2,7 +2,7 @@
   "pluginAlias": "TasmotaThermostat",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Tasmota devices over MQTT: as temperature and humidity sensors, as a thermostat (Tasmota's thermostat driver), or both. Moving from 1.x: keep each device's name to keep it in the Home app, and change the config before the first restart on 2.x.",
+  "headerDisplay": "Tasmota devices over MQTT: as temperature and humidity sensors, or as a thermostat (Tasmota's thermostat driver). Moving from 1.x: keep each device's name to keep it in the Home app, and change the config before the first restart on 2.x.",
   "schema": {
     "type": "object",
     "properties": {
@@ -69,15 +69,10 @@
                   "enum": [
                     "thermostat"
                   ]
-                },
-                {
-                  "title": "Thermostat and sensors",
-                  "enum": [
-                    "both"
-                  ]
                 }
               ],
-              "required": true
+              "required": true,
+              "description": "Switching later replaces the tiles; automations on the old ones stop working."
             },
             "humidity": {
               "title": "Show humidity",
